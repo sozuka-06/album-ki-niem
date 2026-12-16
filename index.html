@@ -8,10 +8,8 @@
     :root {
       --bg-grad: linear-gradient(135deg, #ffe6f0 0%, #fff0f6 50%, #fce1ec 100%);
       --cover: linear-gradient(135deg, #ff85b3 0%, #ff5c97 100%);
-      --cover-border: #fff0f6;
       --paper: #fff9fb;
       --pink-accent: #ff4d8d;
-      --pink-soft: #ffd6e6;
       --text: #592639;
       --sub: #9e5c75;
     }
@@ -32,7 +30,6 @@
       position: relative;
     }
 
-    /* Sticker bay lơ lửng trang trí nền */
     .bg-sticker {
       position: fixed;
       font-size: 1.8rem;
@@ -46,7 +43,6 @@
       50% { transform: translateY(-10px) rotate(6deg); }
     }
 
-    /* Sân khấu chứa cuốn sách 3D */
     .book-stage {
       perspective: 1800px;
       margin: 8px auto 20px;
@@ -101,7 +97,6 @@
       box-shadow: 0 12px 30px rgba(255, 92, 151, 0.18), inset -10px 0 18px rgba(255, 133, 179, 0.12);
     }
 
-    /* Trang bìa đầu & bìa cuối */
     .cover {
       background: var(--cover);
       color: #fff;
@@ -120,7 +115,6 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      position: relative;
     }
     .cover-badge {
       background: #fff;
@@ -137,10 +131,7 @@
       margin-bottom: 10px;
       text-shadow: 0 2px 6px rgba(179, 25, 82, 0.25);
     }
-    .cover p {
-      font-size: 0.95rem;
-      opacity: 0.95;
-    }
+    .cover p { font-size: 0.95rem; opacity: 0.95; }
     .cover .hint {
       margin-top: 26px;
       font-size: 0.8rem;
@@ -149,7 +140,6 @@
       border-radius: 16px;
     }
 
-    /* Heading đầu mỗi trang */
     .page-header {
       background: #fff;
       border: 1.5px solid #ffb3d0;
@@ -178,7 +168,6 @@
     .sticker-left { left: -6px; transform: rotate(-15deg); }
     .sticker-right { right: -6px; transform: rotate(15deg); }
 
-    /* Lưới 4 ảnh nhỏ (2x2) trên 1 trang */
     .photo-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -204,7 +193,6 @@
     .mini-polaroid:nth-child(even) { transform: rotate(1deg); }
     .mini-polaroid:hover { transform: scale(1.03) rotate(0deg); z-index: 5; }
 
-    /* Băng dính washi tape cute trên đầu mỗi ảnh */
     .washi-tape {
       position: absolute;
       top: -6px;
@@ -225,10 +213,7 @@
       background: #ffe6f0;
     }
 
-    .mini-caption {
-      text-align: center;
-      margin-top: 5px;
-    }
+    .mini-caption { text-align: center; margin-top: 5px; }
     .mini-caption .date {
       font-size: 0.68rem;
       font-weight: 700;
@@ -242,7 +227,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Ô trống chờ thêm ảnh trong tương lai */
     .empty-slot {
       border: 1.5px dashed #ffb3d0;
       border-radius: 8px;
@@ -267,7 +251,6 @@
       padding: 0 4px;
     }
 
-    /* Thanh điều khiển & Nút thêm ảnh */
     .controls {
       display: flex;
       align-items: center;
@@ -313,7 +296,6 @@
       z-index: 2;
     }
 
-    /* Modal thêm ảnh & phóng to ảnh */
     .modal {
       display: none;
       position: fixed;
@@ -334,7 +316,6 @@
       width: 100%;
       max-width: 400px;
       box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-      position: relative;
     }
     .modal-card h3 {
       color: var(--pink-accent);
@@ -375,7 +356,6 @@
       line-height: 1.45;
     }
 
-    /* Lightbox xem ảnh to */
     #lightbox-img {
       max-width: 92%;
       max-height: 75vh;
@@ -398,3 +378,19 @@
     #qr-box img {
       border: 8px solid #fff;
       border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(255, 92, 151, 0.2);
+    }
+    #qr-box p { font-size: 0.8rem; color: var(--sub); margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-sticker" style="top: 6%; left: 8%;">🌸</div>
+  <div class="bg-sticker" style="top: 12%; right: 10%; animation-delay: 1s;">🎀</div>
+  <div class="bg-sticker" style="bottom: 15%; left: 7%; animation-delay: 2s;">🍓</div>
+  <div class="bg-sticker" style="bottom: 10%; right: 8%; animation-delay: 1.5s;">🧸</div>
+
+  <div class="book-stage" id="stage">
+    <div class="book" id="book"></div>
+  </div>
+
