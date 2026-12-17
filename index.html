@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album kỉ niệm</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Quicksand,sans-serif;color:#8a2b55;text-align:center;padding:12px;
+ background:#ffd9e8 radial-gradient(#fff 3px,transparent 4px) 0 0/28px 28px}
+button,.btn{font:700 14px Quicksand,sans-serif;background:#fff;color:#c2397a;border:2px solid #ff8fbd;border-radius:99px;padding:8px 14px;margin:3px;cursor:pointer}
+button:hover,.btn:hover{background:#ffeaf3}
+#stage{position:relative;width:min(96vw,920px);aspect-ratio:6/4.2;margin:10px auto;perspective:1600px}
+.page{container-type:inline-size;position:absolute;top:0;bottom:0;width:50%;background:#fff8fb;border-radius:8px 24px 24px 8px;border-left:12px solid #ff8fbd;box-shadow:0 12px 30px #c2397a44;
+ display:flex;overflow:hidden;backface-visibility:hidden}
+.in{flex:1;min-width:0;display:flex;flex-direction:column;gap:3cqw;padding:4cqw}
+.l{left:0;transform-origin:right;border-radius:24px 8px 8px 24px;border-left:0;border-right:6px solid #ff8fbd}
+.r{left:50%;transform-origin:left;border-left-width:6px}
+.edit .page.on{box-shadow:inset 0 0 0 3px #d6337c}
+h1,h2{font-family:Pacifico,cursive;font-weight:400;margin:0;outline:none;overflow-wrap:anywhere;color:#d6337c}
+h1{font-size:10cqw;line-height:1.4}h2{font-size:7cqw;min-height:1.6em}
+.cover .in{justify-content:center}
+.cover{background:#ffc2db;border-color:#e0569a}
+.frame{background:#fff;border:3px dashed #ff8fbd;border-radius:50% 50% 24px 24px;padding:45px 18px 30px}
+.sub{outline:none;font-weight:700;min-height:1.4em}
+.grid{flex:1;min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:3cqw}
+.slot{display:flex;flex-direction:column;background:#fff;padding:1.8cqw;box-shadow:0 3px 10px #c2397a33;position:relative;min-height:0;transform:rotate(-1.5deg)}
+.slot:nth-child(2n){transform:rotate(1.5deg)}
+.pic{flex:1;min-height:0;background:#ffe3ef;display:flex;align-items:center;justify-content:center;font-size:2rem;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.cap{font-size:max(9px,3.5cqw);min-height:1.8em;padding-top:4px;outline:none;white-space:nowrap;overflow:hidden}
+.edit .pic{cursor:pointer}
+.edit [contenteditable]{border-bottom:2px dotted #ff8fbd}
+.x{position:absolute;top:0;right:0;padding:0 7px;margin:0}
+.st{position:absolute;font-size:9cqw;transform:translate(-50%,-50%);user-select:none;z-index:3;pointer-events:none}
+.edit .st{pointer-events:auto;cursor:move;touch-action:none}
+.tools{display:none}.edit .tools{display:block}
+#palette button{font-size:20px;padding:3px 8px}
+#qrbox{display:none;background:#fff;border-radius:20px;padding:16px;margin:10px auto;max-width:360px}
+#qr img,#qr canvas{margin:10px auto;max-width:100%}
+input[type=url]{width:100%;padding:8px;border:2px solid #ff8fbd;border-radius:10px}
+#stage{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#stage [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text}
+body{overflow-x:hidden}
+#stage{--c:0;--z:0;--m:0px;perspective:2200px;margin:calc(10px + var(--c)*var(--m)) auto;
+ transform:scale(calc(1 + var(--c)*var(--z))) translateX(calc(var(--c)*-25%))}
+@media(max-width:700px){#stage{--z:.5;--m:17vw}}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:5}
+.leaf.r{left:50%;transform-origin:left}.leaf.l{left:0;transform-origin:right}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face+.face{transform:rotateY(180deg)}
+.face>.page{left:0;width:100%}
+.face::after,#stage>.page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:var(--p,0)}
+.face::after{background:linear-gradient(90deg,#5a12332e,#fff6 35%,#5a123340)}
+#stage>.page.l::after{background:linear-gradient(270deg,#5a123366,transparent 70%)}
+#stage>.page.r::after{background:linear-gradient(90deg,#5a123366,transparent 70%)}
+img.st{height:auto}
+.page h2,.cap{text-shadow:0 0 4px #fff,0 0 4px #fff}
+body{display:flex;flex-direction:column;justify-content:center;min-height:100dvh;padding-top:max(12px,4vh)}
+#stage{flex:none;width:min(98vw,1104px,132vh)}
+#stage.one{width:min(98vw,552px,65vh);aspect-ratio:3/4.2;--z:0;--m:0px}
+.one>.page,.one>.leaf{left:0;width:100%}
+.one .face{opacity:var(--o,1)}
+.face>.blank{background:#fff0f6}
+#qrbox{width:100%}
+body{padding-left:1vw;padding-right:1vw}
+</style>
+</head>
+<body>
+<div>
+ <button id="prev">◀ Trang trước</button><span id="num"></span><button id="next">Trang sau ▶</button>
+</div>
+<main id="stage"></main>
+<div>
+ <button id="view"></button>
+ <button id="play">🎵 Bật nhạc</button>
+ <button id="qrbtn">💌 Tạo mã QR</button>
+ <button id="mode">✏️ Chỉnh sửa</button>
+</div>
+<div class="tools">
+ <div id="palette"></div>
+ <label class="btn">🖼️ Thêm ảnh trang trí<input id="deco" type="file" accept="image/*" hidden></label>
+ <label class="btn">🎨 Nền trang/bìa<input id="pagebg" type="file" accept="image/*" hidden></label>
+ <button id="nopagebg">Gỡ nền trang</button>
+ <label class="btn">🌈 Nền web<input id="webbg" type="file" accept="image/*" hidden></label>
+ <button id="nowebbg">Gỡ nền web</button>
+ <div id="adjust" hidden>Cỡ <input id="size" type="range" min="10" max="100"> Xoay <input id="rot" type="range" min="-180" max="180"> <button id="delpic">Xoá ảnh này</button></div>
+ <small>Chạm vào một trang để chọn, rồi chạm sticker để thêm, kéo để di chuyển, nhấp đúp để xoá.</small><br>
+ <button id="add">➕ Thêm trang</button><button id="del">🗑️ Xoá trang</button>
+ <label class="btn">🎶 Chọn nhạc<input id="music" type="file" accept="audio/*" hidden></label>
+ <button id="nomusic">🔇 Gỡ nhạc</button><br>
+ <button id="export">⬇️ Tải data.js để đăng</button><button id="reset">↩️ Bỏ bản nháp</button>
+ <div id="status" role="status"></div>
+</div>
+<div id="qrbox">
+ <input type="url" id="url" aria-label="Link album">
+ <button id="make">Tạo QR</button><button id="save">Tải ảnh QR</button>
+ <div id="qr"></div>
+</div>
+<input id="photo" type="file" accept="image/*" hidden>
+<audio id="audio" loop></audio>
+
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const edit=new URLSearchParams(location.search).has('edit');
+const STICKERS=['🎀','💖','🌸','🧸','🐰','🐱','🍓','⭐','🦋','🌷','🍰','☁️'];
+const sk=(e,x,y)=>({e,x,y});
+const newPage=()=>({h:'Kỉ niệm của chúng mình',p:[null,null,null,null],c:['','','',''],s:[sk('🎀',90,5),sk('🌸',6,95)]});
+const fresh=()=>({title:'Album Kỉ Niệm',sub:'Những ngày thật đáng yêu',music:'',s:[sk('🎀',50,12),sk('🧸',18,82),sk('🐰',82,82),sk('💖',12,22),sk('🌸',88,28),sk('⭐',50,90)],pages:[newPage()]});
+let A=window.ALBUM||fresh(), cur=0, slot=0, target, active, db, timer;
+let per=innerWidth<700?1:2;
+try{per=+localStorage.getItem('albumView')||per}catch(e){}
+const last=()=>Math.ceil(A.pages.length/per);
+const key='draft:'+location.pathname.replace('index.html','');
+
+function idb(mode,fn){return new Promise((ok,no)=>{const t=db.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+function changed(){
+ clearTimeout(timer);
+ timer=setTimeout(async()=>{try{await idb('readwrite',s=>s.put(A,key));$('status').textContent='Đã lưu nháp trên máy này 💗'}catch(e){$('status').textContent='Không lưu nháp được, hãy tải data.js trước khi đóng trang.'}},400);
+}
+function el(tag,cls,parent,text){const d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;parent&&parent.appendChild(d);return d}
+function editable(node,obj,k){
+ if(!edit)return;
+ node.contentEditable=true;
+ node.oninput=()=>{obj[k]=node.textContent;changed()};
+ node.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();node.blur()}};
+}
+function build(n,side){
+ const data=n<0?A:A.pages[n];
+ const pg=el('section','page '+side+(n<0?' cover':'')+(edit&&data&&data===active?' on':''));
+ if(data&&data.bg){pg.style.backgroundImage=`url("${data.bg}")`;pg.style.backgroundSize='cover';pg.style.backgroundPosition='center'}
+ const box=el('div','in',pg);
+ if(!data){el('h2','',box,'🌸');return pg}
+ pg.onpointerdown=()=>{active=data;document.querySelectorAll('.page.on').forEach(p=>p.classList.remove('on'));if(edit)pg.classList.add('on')};
+ if(n<0){
+  const f=el('div','frame',box);
+  editable(el('h1','',f,A.title),A,'title');
+  editable(el('div','sub',f,A.sub),A,'sub');
+  el('button','',box,'Mở album 💕').onclick=()=>{if(A.music)$('audio').play().catch(()=>{});go(1)};
+ }else{
+  editable(el('h2','',box,data.h),data,'h');
+  const g=el('div','grid',box);
+  data.p.forEach((src,i)=>{
+   const s=el('div','slot',g),pic=el('div','pic',s,src?null:(edit?'➕':'🌷'));
+   if(src)el('img','',pic).src=src;
+   if(edit){
+    pic.onclick=()=>{slot=i;target=data;$('photo').click()};
+    if(src){const x=el('button','x',s,'×');x.title='Xoá ảnh';x.onclick=()=>{data.p[i]=null;changed();show()}}
+   }
+   editable(el('div','cap',s,data.c[i]),data.c,i);
+  });
+ }
+ data.s.forEach((t,i)=>{
+  const n=el(t.img?'img':'span','st',pg,t.img?null:t.e);n.style.left=t.x+'%';n.style.top=t.y+'%';
+  if(t.img){n.src=t.img;n.alt='';place(t,n)}
+  if(!edit)return;
+  n.ondblclick=()=>{data.s.splice(i,1);changed();show()};
+  n.onpointerdown=e=>{n.setPointerCapture(e.pointerId);select(t.img?{t,n,data}:null)};
+  n.onpointermove=e=>{
+   if(!n.hasPointerCapture(e.pointerId))return;
+   const r=pg.getBoundingClientRect(),lim=v=>Math.max(3,Math.min(97,v));
+   t.x=lim((e.clientX-r.left)/r.width*100);t.y=lim((e.clientY-r.top)/r.height*100);
+   n.style.left=t.x+'%';n.style.top=t.y+'%';changed();
+  };
+ });
+ return pg;
+}
+let turn=null,raf=0;
+const stageVar=(k,v)=>$('stage').style.setProperty(k,v);
+const spread=c=>!c?[null,build(-1,'r')]:per===1?[null,build(c-1,'r')]:[build(2*c-2,'l'),build(2*c-1,'r')];
+function show(){
+ cancelAnimationFrame(raf);turn=null;select(null);background();
+ const k=per*(cur-1);
+ $('stage').classList.toggle('one',per===1);
+ $('view').textContent=per===1?'📖 Xem 2 trang':'📄 Xem 1 trang';
+ stageVar('--o',1);
+ if(!cur)active=A;else if(!A.pages.slice(k,k+per).includes(active))active=A.pages[k];
+ stageVar('--p',0);stageVar('--c',cur||per===1?0:1);
+ $('stage').replaceChildren(...spread(cur).filter(Boolean));
+ $('num').textContent=cur?` Trang ${k+1}${per===2&&A.pages[k+1]?'–'+(k+2):''}/${A.pages.length} `:' Bìa ';
+}
+function begin(n){
+ if(turn||n<0||n>last()||n===cur)return null;
+ const fwd=n>cur,o=spread(cur),w=spread(n),leaf=el('div','leaf '+(fwd?'r':'l'));
+ if(per===1){
+  leaf.className='leaf r';
+  el('div','face',leaf).append((fwd?o:w)[1]);
+  el('div','page r blank',el('div','face',leaf));
+  $('stage').replaceChildren((fwd?w:o)[1],leaf);
+ }else{
+  el('div','face',leaf).append(o[fwd?1:0]);
+  el('div','face',leaf).append(w[fwd?0:1]);
+  $('stage').replaceChildren(...[fwd?o[0]:w[0],fwd?w[1]:o[1],leaf].filter(Boolean));
+ }
+ turn={n,fwd,leaf,p:0,from:cur||per===1?0:1,to:n||per===1?0:1};
+ setTurn(0);
+ return turn;
+}
+function setTurn(p){
+ const t=turn;t.p=p;
+ const q=t.fwd?p:1-p;
+ t.leaf.style.transform=`rotateY(${per===1?-180*q:(t.fwd?-180:180)*p}deg)`;
+ stageVar('--o',per===1&&q>.5?2-2*q:1);
+ stageVar('--p',Math.sin(p*Math.PI));stageVar('--c',t.from+(t.to-t.from)*p);
+}
+function finish(end){
+ const p0=turn.p,time=Math.max(150,900*Math.abs(end-p0)),t0=performance.now();
+ const step=now=>{
+  const k=Math.min(1,Math.max(0,(now-t0)/time)),e=(1-Math.cos(Math.PI*k))/2;
+  setTurn(p0+(end-p0)*e);
+  if(k<1)raf=requestAnimationFrame(step);else{if(end)cur=turn.n;show()}
+ };
+ raf=requestAnimationFrame(step);
+}
+function go(n){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){if(n>=0&&n<=last()){cur=n;show()}return}
+ if(begin(n))finish(1);
+}
+let sel=null;
+function place(t,n){n.style.width=t.w+'%';n.style.transform=`translate(-50%,-50%) rotate(${t.r}deg)`}
+function select(v){sel=v;$('adjust').hidden=!v;if(v){$('size').value=v.t.w;$('rot').value=v.t.r}}
+function background(){
+ const b=document.body.style;
+ b.background=A.webbg?`url("${A.webbg}") center/cover fixed`:'';
+}
+function shrink(file,max=1000,png=false){return new Promise((ok,no)=>{
+ const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;const x=c.getContext('2d');if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8))};
+ img.onerror=no;img.src=u;
+})}
+function setMusic(){const a=$('audio');if(A.music)a.src=A.music;else{a.pause();a.removeAttribute('src');a.load()}}
+function download(href,name){const a=el('a','',document.body);a.href=href;a.download=name;a.click();a.remove()}
+
+$('photo').onchange=async e=>{
+ const f=e.target.files[0],page=target,i=slot;e.target.value='';if(!f)return;
+ try{page.p[i]=await shrink(f);changed();show()}catch(x){alert('Không đọc được ảnh này. Hãy dùng ảnh JPG hoặc PNG.')}
+};
+$('music').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>8e6)return alert('Hãy chọn file nhạc dưới 8 MB.');
+ const r=new FileReader();r.onload=()=>{A.music=r.result;setMusic();changed()};r.readAsDataURL(f);
+};
+$('nomusic').onclick=()=>{A.music='';setMusic();changed()};
+$('play').onclick=()=>{const a=$('audio');if(!A.music)return alert('Album chưa có nhạc.');a.paused?a.play():a.pause()};
+$('audio').onplay=()=>$('play').textContent='⏸️ Tắt nhạc';
+$('audio').onpause=()=>$('play').textContent='🎵 Bật nhạc';
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.target.isContentEditable||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
+let start=null,dragged=false,drag=false;
+const stage=$('stage');
+stage.onpointerdown=e=>{
+ dragged=false;
+ start=!turn&&e.isPrimary&&e.button===0&&!e.target.closest('.st,.x,[contenteditable="true"]')?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null;
+};
+const progress=e=>Math.max(0,Math.min(1,(start.x-e.clientX)*(turn.fwd?1:-1)/(stage.offsetWidth*.7)));
+addEventListener('pointermove',e=>{
+ if(!start||!e.isPrimary)return;
+ const dx=e.clientX-start.x;
+ if(!drag){
+  if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(e.clientY-start.y))return;
+  if(!begin(cur+(dx<0?1:-1)))return;
+  drag=dragged=true;stage.setPointerCapture(e.pointerId);
+ }
+ setTurn(progress(e));
+});
+function release(e,cancel){
+ if(!e.isPrimary)return;
+ if(drag&&turn){
+  const flick=e.timeStamp-start.t<300&&turn.p>.08;
+  finish(!cancel&&(turn.p>.35||flick)?1:0);
+ }
+ start=null;drag=false;
+}
+addEventListener('pointerup',e=>release(e));
+addEventListener('pointercancel',e=>release(e,true));
+stage.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
+stage.ondragstart=e=>e.preventDefault();
+function pick(id,fn){
+ $(id).onchange=async e=>{
+  const f=e.target.files[0],page=active;e.target.value='';if(!f)return;
+  try{await fn(f,page);changed();show()}catch(x){alert('Không đọc được ảnh này. Hãy dùng ảnh JPG hoặc PNG.')}
+ };
+}
+pick('deco',async(f,page)=>{page.s.push({img:await shrink(f,500,/png|webp|gif/.test(f.type)),x:50,y:50,w:40,r:0})});
+pick('pagebg',async(f,page)=>{page.bg=await shrink(f)});
+pick('webbg',async f=>{A.webbg=await shrink(f,1600)});
+$('nopagebg').onclick=()=>{delete active.bg;changed();show()};
+$('nowebbg').onclick=()=>{delete A.webbg;changed();show()};
+$('size').oninput=$('rot').oninput=()=>{if(!sel)return;sel.t.w=+$('size').value;sel.t.r=+$('rot').value;place(sel.t,sel.n);changed()};
+$('delpic').onclick=()=>{if(!sel)return;sel.data.s.splice(sel.data.s.indexOf(sel.t),1);changed();show()};
+$('view').onclick=()=>{
+ const i=cur?A.pages.indexOf(active):-1;
+ per=3-per;cur=i<0?0:Math.floor(i/per)+1;
+ try{localStorage.setItem('albumView',per)}catch(e){}
+ show();
+};
+STICKERS.forEach(s=>el('button','',$('palette'),s).onclick=()=>{active.s.push(sk(s,50,50));changed();show()});
+$('add').onclick=()=>{const i=Math.min(cur*per,A.pages.length),p=newPage();A.pages.splice(i,0,p);active=p;changed();const n=Math.floor(i/per)+1;n===cur?show():go(n)};
+$('del').onclick=()=>{if(!cur||A.pages.length<2)return alert('Không thể xoá bìa hoặc trang cuối cùng còn lại.');if(confirm('Xoá trang đang được viền đậm?')){A.pages.splice(A.pages.indexOf(active),1);cur=Math.min(cur,last());changed();show()}};
+$('export').onclick=()=>{
+ const b=new Blob(['window.ALBUM='+JSON.stringify(A)+';'],{type:'text/javascript'});
+ download(URL.createObjectURL(b),'data.js');
+ $('status').textContent=`data.js nặng ${(b.size/1048576).toFixed(1)} MB`+(b.size>24e6?' — quá lớn để tải lên bằng web GitHub, hãy bớt ảnh/nhạc.':'. Hãy tải file này lên GitHub.');
+};
+$('reset').onclick=async()=>{if(!confirm('Bỏ mọi thay đổi chưa đăng trên máy này?'))return;clearTimeout(timer);await idb('readwrite',s=>s.delete(key));location.reload()};
+$('mode').textContent=edit?'👀 Xem album':'✏️ Chỉnh sửa';
+$('mode').onclick=()=>{location.search=edit?'':'edit'};
+$('qrbtn').onclick=()=>{$('qrbox').style.display='block';$('url').value=location.protocol.startsWith('http')?location.origin+location.pathname:'';$('qrbox').scrollIntoView()};
+$('make').onclick=()=>{
+ const u=$('url').value.trim();
+ if(!/^https?:\/\//.test(u))return alert('Hãy dán link GitHub Pages của bạn (bắt đầu bằng https://).');
+ $('qr').replaceChildren();new QRCode($('qr'),{text:u,width:260,height:260,colorDark:'#8a2b55',correctLevel:QRCode.CorrectLevel.M});
+};
+$('save').onclick=()=>{
+ const src=$('qr').querySelector('canvas');if(!src)return alert('Hãy bấm Tạo QR trước.');
+ const c=document.createElement('canvas');c.width=c.height=src.width+40;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,20,20);download(c.toDataURL(),'qr-album.png');
+};
+
+(async()=>{
+ if(edit){
+  document.body.classList.add('edit');
+  try{
+   db=await new Promise((ok,no)=>{const r=indexedDB.open('album',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+   A=await idb('readonly',s=>s.get(key))||A;
+  }catch(e){$('status').textContent='Trình duyệt không cho lưu nháp, nhớ tải data.js trước khi đóng trang.'}
+ }
+ setMusic();show();
+})();
+</script>
+</body>
+</html>
