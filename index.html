@@ -58,6 +58,13 @@ body{overflow-x:hidden}
 #stage>.page.r::after{background:linear-gradient(90deg,#5a123366,transparent 70%)}
 img.st{height:auto}
 .page h2,.cap{text-shadow:0 0 4px #fff,0 0 4px #fff}
+body{display:flex;flex-direction:column;justify-content:center;min-height:100dvh;padding-top:max(12px,4vh)}
+#stage{flex:none;width:min(96vw,920px,110vh)}
+#stage.one{width:min(94vw,460px,54vh);aspect-ratio:3/4.2;--z:0;--m:0px}
+.one>.page,.one>.leaf{left:0;width:100%}
+.one .face{opacity:var(--o,1)}
+.face>.blank{background:#fff0f6}
+#qrbox{width:100%}
 </style>
 </head>
 <body>
@@ -66,6 +73,7 @@ img.st{height:auto}
 </div>
 <main id="stage"></main>
 <div>
+ <button id="view"></button>
  <button id="play">🎵 Bật nhạc</button>
  <button id="qrbtn">💌 Tạo mã QR</button>
  <button id="mode">✏️ Chỉnh sửa</button>
@@ -103,7 +111,9 @@ const sk=(e,x,y)=>({e,x,y});
 const newPage=()=>({h:'Kỉ niệm của chúng mình',p:[null,null,null,null],c:['','','',''],s:[sk('🎀',90,5),sk('🌸',6,95)]});
 const fresh=()=>({title:'Album Kỉ Niệm',sub:'Những ngày thật đáng yêu',music:'',s:[sk('🎀',50,12),sk('🧸',18,82),sk('🐰',82,82),sk('💖',12,22),sk('🌸',88,28),sk('⭐',50,90)],pages:[newPage()]});
 let A=window.ALBUM||fresh(), cur=0, slot=0, target, active, db, timer;
-const last=()=>Math.ceil(A.pages.length/2);
+let per=innerWidth<700?1:2;
+try{per=+localStorage.getItem('albumView')||per}catch(e){}
+const last=()=>Math.ceil(A.pages.length/per);
 const key='draft:'+location.pathname.replace('index.html','');
 
 function idb(mode,fn){return new Promise((ok,no)=>{const t=db.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
@@ -160,27 +170,40 @@ function build(n,side){
 }
 let turn=null,raf=0;
 const stageVar=(k,v)=>$('stage').style.setProperty(k,v);
-const spread=c=>c?[build(2*c-2,'l'),build(2*c-1,'r')]:[null,build(-1,'r')];
+const spread=c=>!c?[null,build(-1,'r')]:per===1?[null,build(c-1,'r')]:[build(2*c-2,'l'),build(2*c-1,'r')];
 function show(){
  cancelAnimationFrame(raf);turn=null;select(null);background();
- const k=2*cur-2;
- if(!cur)active=A;else if(![A.pages[k],A.pages[k+1]].includes(active))active=A.pages[k];
- stageVar('--p',0);stageVar('--c',cur?0:1);
+ const k=per*(cur-1);
+ $('stage').classList.toggle('one',per===1);
+ $('view').textContent=per===1?'📖 Xem 2 trang':'📄 Xem 1 trang';
+ stageVar('--o',1);
+ if(!cur)active=A;else if(!A.pages.slice(k,k+per).includes(active))active=A.pages[k];
+ stageVar('--p',0);stageVar('--c',cur||per===1?0:1);
  $('stage').replaceChildren(...spread(cur).filter(Boolean));
- $('num').textContent=cur?` Trang ${k+1}${A.pages[k+1]?'–'+(k+2):''}/${A.pages.length} `:' Bìa ';
+ $('num').textContent=cur?` Trang ${k+1}${per===2&&A.pages[k+1]?'–'+(k+2):''}/${A.pages.length} `:' Bìa ';
 }
 function begin(n){
  if(turn||n<0||n>last()||n===cur)return null;
  const fwd=n>cur,o=spread(cur),w=spread(n),leaf=el('div','leaf '+(fwd?'r':'l'));
- el('div','face',leaf).append(o[fwd?1:0]);
- el('div','face',leaf).append(w[fwd?0:1]);
- $('stage').replaceChildren(...[fwd?o[0]:w[0],fwd?w[1]:o[1],leaf].filter(Boolean));
- turn={n,fwd,leaf,p:0,from:cur?0:1,to:n?0:1};
+ if(per===1){
+  leaf.className='leaf r';
+  el('div','face',leaf).append((fwd?o:w)[1]);
+  el('div','page r blank',el('div','face',leaf));
+  $('stage').replaceChildren((fwd?w:o)[1],leaf);
+ }else{
+  el('div','face',leaf).append(o[fwd?1:0]);
+  el('div','face',leaf).append(w[fwd?0:1]);
+  $('stage').replaceChildren(...[fwd?o[0]:w[0],fwd?w[1]:o[1],leaf].filter(Boolean));
+ }
+ turn={n,fwd,leaf,p:0,from:cur||per===1?0:1,to:n||per===1?0:1};
+ setTurn(0);
  return turn;
 }
 function setTurn(p){
  const t=turn;t.p=p;
- t.leaf.style.transform=`rotateY(${(t.fwd?-180:180)*p}deg)`;
+ const q=t.fwd?p:1-p;
+ t.leaf.style.transform=`rotateY(${per===1?-180*q:(t.fwd?-180:180)*p}deg)`;
+ stageVar('--o',per===1&&q>.5?2-2*q:1);
  stageVar('--p',Math.sin(p*Math.PI));stageVar('--c',t.from+(t.to-t.from)*p);
 }
 function finish(end){
@@ -270,8 +293,14 @@ $('nopagebg').onclick=()=>{delete active.bg;changed();show()};
 $('nowebbg').onclick=()=>{delete A.webbg;changed();show()};
 $('size').oninput=$('rot').oninput=()=>{if(!sel)return;sel.t.w=+$('size').value;sel.t.r=+$('rot').value;place(sel.t,sel.n);changed()};
 $('delpic').onclick=()=>{if(!sel)return;sel.data.s.splice(sel.data.s.indexOf(sel.t),1);changed();show()};
+$('view').onclick=()=>{
+ const i=cur?A.pages.indexOf(active):-1;
+ per=3-per;cur=i<0?0:Math.floor(i/per)+1;
+ try{localStorage.setItem('albumView',per)}catch(e){}
+ show();
+};
 STICKERS.forEach(s=>el('button','',$('palette'),s).onclick=()=>{active.s.push(sk(s,50,50));changed();show()});
-$('add').onclick=()=>{const i=Math.min(cur*2,A.pages.length),p=newPage();A.pages.splice(i,0,p);active=p;changed();const n=Math.floor(i/2)+1;n===cur?show():go(n)};
+$('add').onclick=()=>{const i=Math.min(cur*per,A.pages.length),p=newPage();A.pages.splice(i,0,p);active=p;changed();const n=Math.floor(i/per)+1;n===cur?show():go(n)};
 $('del').onclick=()=>{if(!cur||A.pages.length<2)return alert('Không thể xoá bìa hoặc trang cuối cùng còn lại.');if(confirm('Xoá trang đang được viền đậm?')){A.pages.splice(A.pages.indexOf(active),1);cur=Math.min(cur,last());changed();show()}};
 $('export').onclick=()=>{
  const b=new Blob(['window.ALBUM='+JSON.stringify(A)+';'],{type:'text/javascript'});
